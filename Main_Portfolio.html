@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <title>CHIZLIN | Minecraft Server Developer</title>
+        <meta name="description" content="Portofolio Chizlin: Minecraft Server Developer, Custom Plugin, Modding, Setup Server, dan Optimasi Performa." />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&display=swap" rel="stylesheet" />
+        <style>
+            :root {
+                --bg: #f2f2f2;
+                --surface: rgba(255, 255, 255, 0.72);
+                --text: #0a0a0a;
+                --muted: #666;
+                --line: rgba(0, 0, 0, 0.14);
+                --a: #111;
+                --b: #888;
+                --glow: rgba(0, 0, 0, 0.12);
+                --hf: Orbitron, "Segoe UI", system-ui, sans-serif;
+                --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                box-sizing: border-box;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            @media (prefers-color-scheme: dark) {
+                :root:not([data-theme="light"]) {
+                    --bg: #070707;
+                    --surface: rgba(20, 20, 20, 0.62);
+                    --text: #f2f2f2;
+                    --muted: #8c8c8c;
+                    --line: rgba(255, 255, 255, 0.15);
+                    --a: #fff;
+                    --b: #8a8a8a;
+                    --glow: rgba(255, 255, 255, 0.14);
+                }
+            }
+            :root[data-theme="dark"] {
+                --bg: #070707;
+                --surface: rgba(20, 20, 20, 0.62);
+                --text: #f2f2f2;
+                --muted: #8c8c8c;
+                --line: rgba(255, 255, 255, 0.15);
+                --a: #fff;
+                --b: #8a8a8a;
+                --glow: rgba(255, 255, 255, 0.14);
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html {
+                scroll-behavior: smooth;
+                scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 84px);
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--text);
+                font:
+                    16px/1.65 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                overflow-x: hidden;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0 0 auto;
+                height: env(safe-area-inset-top, 0px);
+                background: var(--bg);
+                z-index: 30;
+            }
+            a {
+                color: inherit;
+            }
+            #fx {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 0;
+                pointer-events: none;
+            }
+            .aurora {
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+                overflow: hidden;
+            }
+            .aurora i {
+                position: absolute;
+                width: 55vmax;
+                height: 55vmax;
+                border-radius: 50%;
+                filter: blur(90px);
+                opacity: 0.2;
+                animation: drift 12s ease-in-out infinite alternate;
+            }
+            .aurora i:first-child {
+                background: var(--a);
+                left: -15vmax;
+                top: -20vmax;
+            }
+            .aurora i:last-child {
+                background: var(--b);
+                right: -20vmax;
+                bottom: -25vmax;
+                animation-delay: -9s;
+            }
+            @keyframes drift {
+                to {
+                    transform: translate(8vmax, 6vmax) scale(1.15);
+                }
+            }
+            #cg {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 420px;
+                height: 420px;
+                margin: -210px 0 0 -210px;
+                border-radius: 50%;
+                background: radial-gradient(circle, var(--glow), transparent 65%);
+                pointer-events: none;
+                z-index: 1;
+                opacity: 0;
+                transition: opacity 0.4s;
+            }
+            @media (pointer: coarse) {
+                #cg {
+                    display: none;
+                }
+            }
+            #bar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 3px;
+                width: 100%;
+                background: linear-gradient(90deg, var(--a), var(--b));
+                transform: scaleX(0);
+                transform-origin: left;
+                z-index: 40;
+                box-shadow: 0 0 12px var(--a);
+            }
+            header {
+                position: sticky;
+                top: env(safe-area-inset-top, 0px);
+                z-index: 20;
+                padding: 12px 16px;
+            }
+            nav {
+                max-width: 1080px;
+                margin: auto;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 8px 10px 8px 18px;
+                border: 1px solid var(--line);
+                border-radius: 99px;
+                background: var(--surface);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                font: 11px var(--mono);
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                transition: box-shadow 0.3s;
+            }
+            header.scrolled nav {
+                box-shadow: 0 10px 40px -12px var(--glow);
+            }
+            .logo {
+                font: 800 14px var(--hf);
+                letter-spacing: 0.08em;
+                text-decoration: none;
+                white-space: nowrap;
+            }
+            .logo b {
+                background: linear-gradient(90deg, var(--a), var(--b));
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+            .links {
+                display: flex;
+                gap: 2px;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .links a {
+                padding: 8px 13px;
+                border-radius: 99px;
+                text-decoration: none;
+                color: var(--muted);
+                white-space: nowrap;
+                transition: 0.25s;
+            }
+            .links a:hover {
+                color: var(--text);
+            }
+            .links a.active {
+                color: var(--text);
+                background: var(--line);
+                box-shadow: inset 0 0 0 1px var(--a);
+            }
+            .tools {
+                display: flex;
+                gap: 6px;
+            }
+            .tools button {
+                height: 34px;
+                min-width: 34px;
+                padding: 0 10px;
+                border-radius: 99px;
+                border: 1px solid var(--line);
+                background: transparent;
+                color: var(--text);
+                cursor: pointer;
+                font: 11px var(--mono);
+                letter-spacing: 0.1em;
+                transition: 0.25s;
+            }
+            .tools button:hover {
+                border-color: var(--a);
+                box-shadow: 0 0 14px var(--glow);
+            }
+            main {
+                position: relative;
+                z-index: 2;
+            }
+            .hero {
+                position: relative;
+                min-height: calc(100svh - 70px);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 40px 20px 70px;
+                overflow: hidden;
+            }
+            .ring {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: min(86vmin, 760px);
+                aspect-ratio: 1;
+                margin: calc(min(86vmin, 760px) / -2) 0 0 calc(min(86vmin, 760px) / -2);
+                border: 1px dashed var(--line);
+                border-radius: 50%;
+                animation: spin 70s linear infinite;
+                pointer-events: none;
+            }
+            .ring::after {
+                content: "";
+                position: absolute;
+                top: -5px;
+                left: 50%;
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: var(--a);
+                box-shadow: 0 0 18px 4px var(--a);
+            }
+            .ring.r2 {
+                width: min(62vmin, 540px);
+                margin: calc(min(62vmin, 540px) / -2) 0 0 calc(min(62vmin, 540px) / -2);
+                animation-duration: 45s;
+                animation-direction: reverse;
+                border-style: solid;
+                opacity: 0.6;
+            }
+            .ring.r2::after {
+                background: var(--b);
+                box-shadow: 0 0 18px 4px var(--b);
+            }
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            .hero > *:not(.ring) {
+                position: relative;
+                z-index: 2;
+            }
+            .pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                padding: 9px 20px;
+                border: 1px solid var(--line);
+                border-radius: 99px;
+                background: var(--surface);
+                backdrop-filter: blur(10px);
+                font: 11px var(--mono);
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                color: var(--muted);
+                animation: up 0.8s both;
+            }
+            .pill::before {
+                content: "";
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: var(--a);
+                box-shadow: 0 0 0 0 var(--a);
+                animation: ping 2s infinite;
+            }
+            @keyframes ping {
+                70%,
+                100% {
+                    box-shadow: 0 0 0 10px transparent;
+                }
+            }
+            .sub {
+                margin: 30px 0 8px;
+                padding: 6px 18px;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                font: 11px var(--mono);
+                letter-spacing: 0.35em;
+                color: var(--a);
+                animation: up 0.8s 0.1s both;
+            }
+            h1 {
+                margin: 0;
+                font: 800 clamp(34px, 9vw, 124px) / 1.1 var(--hf);
+                letter-spacing: 0.02em;
+                min-height: 1.15em;
+                animation: up 0.8s 0.2s both;
+            }
+            #type {
+                background: linear-gradient(90deg, var(--a), var(--b), var(--a));
+                background-size: 200% 100%;
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                animation: shine 5s linear infinite;
+            }
+            #type::after {
+                content: "";
+                display: inline-block;
+                width: 0.06em;
+                height: 0.85em;
+                margin-left: 0.1em;
+                background: var(--a);
+                box-shadow: 0 0 12px var(--a);
+                vertical-align: -0.05em;
+                animation: blink 1s steps(1) infinite;
+            }
+            @keyframes shine {
+                to {
+                    background-position: -200% 0;
+                }
+            }
+            @keyframes blink {
+                50% {
+                    opacity: 0;
+                }
+            }
+            h1.name {
+                font-size: clamp(26px, 6.5vw, 84px);
+                min-height: 0;
+                color: transparent;
+                -webkit-text-stroke: 1px var(--muted);
+                animation-delay: 0.3s;
+            }
+            .lead {
+                max-width: 560px;
+                margin: 24px 0 0;
+                color: var(--muted);
+                animation: up 0.8s 0.45s both;
+            }
+            .btns {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+                justify-content: center;
+                margin-top: 28px;
+                animation: up 0.8s 0.55s both;
+            }
+            .btn {
+                position: relative;
+                padding: 12px 26px;
+                border-radius: 99px;
+                text-decoration: none;
+                font: 11px var(--mono);
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+                border: 1px solid var(--line);
+                background: var(--surface);
+                transition: 0.25s;
+                overflow: hidden;
+            }
+            .btn.p {
+                border: 0;
+                color: var(--bg);
+                background: var(--a);
+                font-weight: 700;
+            }
+            .btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 30px -8px var(--a);
+            }
+            .btn.p::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: -60%;
+                width: 40%;
+                height: 100%;
+                background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+                transform: skewX(-20deg);
+                animation: sweep 3.5s infinite;
+            }
+            @keyframes sweep {
+                60%,
+                100% {
+                    left: 130%;
+                }
+            }
+            .chip {
+                position: absolute;
+                z-index: 3;
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                padding: 12px 16px;
+                border: 1px solid var(--line);
+                border-radius: 16px;
+                background: var(--surface);
+                backdrop-filter: blur(14px);
+                text-align: left;
+                animation: float 6s ease-in-out infinite;
+            }
+            .chip i {
+                width: 38px;
+                height: 38px;
+                border-radius: 12px;
+                border: 1px solid var(--a);
+                display: grid;
+                place-items: center;
+                font-style: normal;
+                box-shadow: 0 0 14px var(--glow);
+            }
+            .chip b {
+                display: block;
+                font-size: 14px;
+                line-height: 1.2;
+            }
+            .chip small {
+                font: 10px var(--mono);
+                letter-spacing: 0.1em;
+                color: var(--muted);
+            }
+            .c1 {
+                left: 6%;
+                top: 36%;
+            }
+            .c2 {
+                right: 6%;
+                top: 24%;
+                animation-delay: -3s;
+            }
+            .c3 {
+                right: 12%;
+                bottom: 16%;
+                animation-delay: -1.5s;
+            }
+            @keyframes float {
+                50% {
+                    transform: translateY(-16px);
+                }
+            }
+            @keyframes up {
+                from {
+                    opacity: 0;
+                    transform: translateY(26px);
+                }
+                to {
+                    opacity: 1;
+                    transform: none;
+                }
+            }
+            .scroll {
+                position: absolute;
+                bottom: 22px;
+                left: 50%;
+                width: 22px;
+                height: 36px;
+                margin-left: -11px;
+                border: 1px solid var(--muted);
+                border-radius: 12px;
+                z-index: 2;
+            }
+            .scroll::after {
+                content: "";
+                position: absolute;
+                left: 50%;
+                top: 7px;
+                width: 3px;
+                height: 7px;
+                margin-left: -1.5px;
+                border-radius: 3px;
+                background: var(--a);
+                animation: wheel 1.8s infinite;
+            }
+            @keyframes wheel {
+                to {
+                    transform: translateY(12px);
+                    opacity: 0;
+                }
+            }
+            .wrap {
+                max-width: 1080px;
+                margin: auto;
+                padding: 0 20px;
+            }
+            section.s {
+                padding: 90px 0 20px;
+            }
+            h2 {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                margin: 0 0 30px;
+                font: 800 clamp(20px, 3.4vw, 30px) var(--hf);
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+            }
+            h2 small {
+                font: 11px var(--mono);
+                color: var(--a);
+                letter-spacing: 0.2em;
+            }
+            h2::after {
+                content: "";
+                flex: 1;
+                height: 1px;
+                background: linear-gradient(90deg, var(--a), transparent);
+                transform: scaleX(0);
+                transform-origin: left;
+                transition: transform 1.1s 0.2s;
+            }
+            h2.in::after {
+                transform: scaleX(1);
+            }
+            p {
+                margin: 0 0 14px;
+                color: var(--muted);
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 18px;
+            }
+            .card {
+                position: relative;
+                padding: 24px;
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                background: var(--surface);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+                overflow: hidden;
+            }
+            .card::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--glow), transparent 70%);
+                opacity: 0;
+                transition: opacity 0.3s;
+                pointer-events: none;
+            }
+            .card:hover {
+                border-color: var(--a);
+            }
+            .card:hover::before {
+                opacity: 1;
+            }
+            .card h3 {
+                margin: 6px 0 8px;
+                font: 500 17px var(--hf);
+                letter-spacing: 0.04em;
+            }
+            .card small {
+                font: 11px var(--mono);
+                letter-spacing: 0.14em;
+                color: var(--a);
+            }
+            .card a {
+                font: 11px var(--mono);
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                text-decoration: none;
+                color: var(--a);
+            }
+            .stats {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+                margin-top: 26px;
+            }
+            .stat {
+                text-align: center;
+                padding: 20px 8px;
+            }
+            .stat .num {
+                font: 800 clamp(26px, 5vw, 42px) var(--hf);
+                background: linear-gradient(90deg, var(--a), var(--b));
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+            .stat small {
+                display: block;
+                color: var(--muted);
+            }
+            .mq {
+                overflow: hidden;
+                margin: 10px 0;
+                mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+                -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+            }
+            .row {
+                display: flex;
+                gap: 12px;
+                width: max-content;
+                animation: mq 32s linear infinite;
+            }
+            .mq.rev .row {
+                animation-direction: reverse;
+            }
+            .mq:hover .row {
+                animation-play-state: paused;
+            }
+            @keyframes mq {
+                to {
+                    transform: translateX(-50%);
+                }
+            }
+            .row span {
+                padding: 10px 22px;
+                border: 1px solid var(--line);
+                border-radius: 99px;
+                background: var(--surface);
+                font: 12px var(--mono);
+                letter-spacing: 0.1em;
+                white-space: nowrap;
+                transition: 0.25s;
+            }
+            .row span:hover {
+                border-color: var(--a);
+                color: var(--a);
+                box-shadow: 0 0 16px var(--glow);
+            }
+            blockquote {
+                margin: 0;
+            }
+            blockquote p {
+                color: var(--text);
+            }
+            cite {
+                font: 11px var(--mono);
+                letter-spacing: 0.1em;
+                color: var(--muted);
+                font-style: normal;
+            }
+            footer {
+                position: relative;
+                z-index: 2;
+                margin-top: 90px;
+                padding: 32px 20px;
+                text-align: center;
+                color: var(--muted);
+                font: 11px var(--mono);
+                letter-spacing: 0.14em;
+                border-top: 1px solid var(--line);
+            }
+            #top {
+                position: fixed;
+                right: 18px;
+                bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+                width: 46px;
+                height: 46px;
+                border-radius: 50%;
+                border: 1px solid var(--a);
+                background: var(--surface);
+                backdrop-filter: blur(10px);
+                color: var(--a);
+                font-size: 18px;
+                cursor: pointer;
+                z-index: 25;
+                opacity: 0;
+                transform: translateY(18px) scale(0.8);
+                pointer-events: none;
+                transition: 0.35s;
+                box-shadow: 0 0 18px var(--glow);
+            }
+            #top.show {
+                opacity: 1;
+                transform: none;
+                pointer-events: auto;
+            }
+            .js .reveal {
+                opacity: 0;
+                translate: 0 30px;
+                transition:
+                    opacity 0.8s,
+                    translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+                    transform 0.2s,
+                    border-color 0.25s;
+                transition-delay: var(--d, 0s), var(--d, 0s), 0s, 0s;
+            }
+            .js .reveal.in {
+                opacity: 1;
+                translate: 0 0;
+            }
+            @media (max-width: 900px) {
+                .chip {
+                    display: none;
+                }
+                nav {
+                    flex-wrap: wrap;
+                    border-radius: 26px;
+                }
+                .links {
+                    order: 3;
+                    width: 100%;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    animation: none !important;
+                    transition: none !important;
+                }
+                .js .reveal {
+                    opacity: 1;
+                    translate: none;
+                }
+                html {
+                    scroll-behavior: auto;
+                }
+                h2::after {
+                    transform: scaleX(1);
+                }
+                #type::after {
+                    animation: blink 1s steps(1) infinite !important;
+                }
+                .aurora i {
+                    animation: drift 12s ease-in-out infinite alternate !important;
+                }
+                .aurora i:last-child {
+                    animation-delay: -6s !important;
+                }
+                .ring {
+                    animation: spin 70s linear infinite !important;
+                }
+                .ring.r2 {
+                    animation: spin 45s linear infinite reverse !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="fx"></canvas>
+        <div class="aurora"><i></i><i></i></div>
+        <div id="cg"></div>
+        <div id="bar"></div>
+        <button id="top" aria-label="Kembali ke atas">↑</button>
+        <header>
+            <nav>
+                <a class="logo" href="#home">CHIZ<b>LIN</b></a>
+                <div class="links">
+                    <a href="#home" data-i="n1">Home</a><a href="#about" data-i="n2">About</a
+                    ><a href="#projects" data-i="n3">Projects</a><a href="#tech-stack" data-i="n4">Tech Stack</a
+                    ><a href="#testimonials" data-i="n5">Testimonials</a><a href="#contact" data-i="n6">Contact</a>
+                </div>
+                <div class="tools">
+                    <button id="lang" aria-label="Ganti bahasa">EN</button
+                    ><button id="theme" aria-label="Ganti tema">☀</button>
+                </div>
+            </nav>
+        </header>
+        <main>
+            <section class="hero" id="home">
+                <div class="ring"></div>
+                <div class="ring r2"></div>
+                <span class="pill" data-i="pill">Tersedia untuk komisi & proyek server</span>
+                <div class="sub" data-i="sub">MINECRAFT SERVER DEVELOPER</div>
+                <h1><span id="type">DEVELOPER</span></h1>
+                <h1 class="name">CHIZLIN</h1>
+                <p class="lead" data-i="lead">
+                    Membangun custom plugin, mod, sistem gameplay, serta konfigurasi dan optimasi performa server Minecraft agar stabil dan nyaman dimainkan.
+                </p>
+                <div class="btns">
+                    <a class="btn p" href="#projects" data-i="b1">Lihat Proyek</a
+                    ><a class="btn" href="https://github.com/chizlin" target="_blank" rel="noopener">GitHub</a>
+                </div>
+                <div class="chip c1">
+                    <i>☕</i>
+                    <div><b>Custom Plugins</b><small>SPIGOT & PAPER</small></div>
+                </div>
+                <div class="chip c2">
+                    <i>⚡</i>
+                    <div><b>Server Tuning</b><small>OPTIMIZATION</small></div>
+                </div>
+                <div class="chip c3">
+                    <i>◈</i>
+                    <div><b>Custom Mods</b><small>GAMEPLAY SYSTEM</small></div>
+                </div>
+                <div class="scroll"></div>
+            </section>
+            <div class="wrap">
+                <section class="s" id="about">
+                    <h2><small>01</small><span data-i="n2">About</span></h2>
+                    <p data-i="a1">
+                        Halo, saya Chizlin — seorang Minecraft Server Developer dengan hobi coding yang berfokus pada pembuatan custom plugin, mod, dan pengembangan server. Saya sudah mendalami bidang ini sejak tahun 2023 dan telah menyelesaikan 10+ proyek untuk lebih dari 15 klien.
+                    </p>
+                    <p data-i="a2">
+                        Saya mengutamakan kode yang rapi, fitur gameplay yang seru, serta konfigurasi dan optimasi performa core agar server tetap ringan dan stabil saat dimainkan banyak pemain.
+                    </p>
+                    <div class="stats">
+                        <div class="card stat">
+                            <div class="num" data-to="3" data-s="+">0</div>
+                            <small data-i="st1">Tahun Pengalaman</small>
+                        </div>
+                        <div class="card stat">
+                            <div class="num" data-to="10" data-s="+">0</div>
+                            <small data-i="st2">Proyek Selesai</small>
+                        </div>
+                        <div class="card stat">
+                            <div class="num" data-to="15" data-s="+">0</div>
+                            <small data-i="st3">Klien Puas</small>
+                        </div>
+                    </div>
+                </section>
+                <section class="s" id="projects">
+                    <h2><small>02</small><span data-i="n3">Projects</span></h2>
+                    <div class="grid">
+                        <div class="card">
+                            <small>CUSTOM PLUGIN & MOD</small>
+                            <h3 data-i="p1t">Sistem Gameplay</h3>
+                            <p data-i="p1d">Merancang dan membuat custom plugin maupun mod dengan fitur serta mekanik gameplay khusus sesuai kebutuhan dan konsep server klien.</p>
+                            <a href="#contact" data-i="pl">Diskusikan proyek →</a>
+                        </div>
+                        <div class="card">
+                            <small>SERVER ARCHITECTURE</small>
+                            <h3 data-i="p2t">Setup Server</h3>
+                            <p data-i="p2d">Membangun dan menata struktur server dari awal mulai dari pengaturan dasar, sistem ekonomi, permission, hingga integrasi berbagai fitur permainan.</p>
+                            <a href="#contact" data-i="pl">Diskusikan proyek →</a>
+                        </div>
+                        <div class="card">
+                            <small>PERFORMANCE CORE</small>
+                            <h3 data-i="p3t">Configuring & Optimizing</h3>
+                            <p data-i="p3d">Melakukan konfigurasi mendalam dan optimasi pada core server untuk mengurangi lag, menjaga stabilitas performa, dan memaksimalkan efisiensi resource.</p>
+                            <a href="#contact" data-i="pl">Diskusikan proyek →</a>
+                        </div>
+                    </div>
+                </section>
+                <section class="s" id="tech-stack">
+                    <h2><small>03</small><span data-i="n4">Tech Stack</span></h2>
+                    <div class="mq">
+                        <div class="row">
+                            <span>Java</span><span>Spigot API</span><span>Paper API</span><span>Bukkit</span
+                            ><span>Fabric & Forge</span><span>Velocity</span><span>BungeeCord</span>
+                        </div>
+                    </div>
+                    <div class="mq rev">
+                        <div class="row">
+                            <span>Server Optimization</span><span>Core Configuration</span><span>Gameplay Systems</span><span>YAML / JSON</span
+                            ><span>MySQL / SQLite</span><span>Gradle & Maven</span><span>Git</span>
+                        </div>
+                    </div>
+                </section>
+                <section class="s" id="testimonials">
+                    <h2><small>04</small><span data-i="n5">Testimonials</span></h2>
+                    <div class="grid">
+                        <div class="card">
+                            <blockquote>
+                                <p data-i="t1">“Custom plugin buatan Chizlin berjalan sangat ringan dan persis seperti konsep gameplay yang kami inginkan. Proses pengerjaan cepat dan komunikatif.”</p>
+                            </blockquote>
+                            <cite data-i="tc1">— Raka, Server Owner</cite>
+                        </div>
+                        <div class="card">
+                            <blockquote>
+                                <p data-i="t2">“Setelah dikonfigurasi dan di-optimize oleh Chizlin, performa server kami jadi jauh lebih stabil dan tidak lagi mengalami lag saat jam ramai.”</p>
+                            </blockquote>
+                            <cite data-i="tc2">— Kevin, Server Admin</cite>
+                        </div>
+                    </div>
+                </section>
+                <section class="s" id="contact">
+                    <h2><small>05</small><span data-i="n6">Contact</span></h2>
+                    <p data-i="c1">Tertarik membuat custom plugin, mod, setup server, atau optimasi performa? Hubungi saya lewat kanal berikut.</p>
+                    <div class="btns" style="justify-content: flex-start; animation: none">
+                        <a class="btn p" href="mailto:chizlin.dev@gmail.com">Email</a
+                        ><a class="btn" href="https://discord.com" target="_blank" rel="noopener">Discord</a
+                        ><a class="btn" href="https://github.com/chizlin" target="_blank" rel="noopener">GitHub</a>
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer data-i="ft">© 2026 CHIZLIN — MINECRAFT SERVER DEVELOPER</footer>
+        <script>
+            document.documentElement.classList.add("js");
+            (function () {
+                var root = document.documentElement,
+                    calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+                var T = {
+                    id: {
+                        n1: "Home",
+                        n2: "About",
+                        n3: "Projects",
+                        n4: "Tech Stack",
+                        n5: "Testimonials",
+                        n6: "Contact",
+                        pill: "Tersedia untuk komisi & proyek server",
+                        sub: "MINECRAFT SERVER DEVELOPER",
+                        lead: "Membangun custom plugin, mod, sistem gameplay, serta konfigurasi dan optimasi performa server Minecraft agar stabil dan nyaman dimainkan.",
+                        b1: "Lihat Proyek",
+                        a1: "Halo, saya Chizlin — seorang Minecraft Server Developer dengan hobi coding yang berfokus pada pembuatan custom plugin, mod, dan pengembangan server. Saya sudah mendalami bidang ini sejak tahun 2023 dan telah menyelesaikan 10+ proyek untuk lebih dari 15 klien.",
+                        a2: "Saya mengutamakan kode yang rapi, fitur gameplay yang seru, serta konfigurasi dan optimasi performa core agar server tetap ringan dan stabil saat dimainkan banyak pemain.",
+                        st1: "Tahun Pengalaman",
+                        st2: "Proyek Selesai",
+                        st3: "Klien Puas",
+                        p1t: "Sistem Gameplay",
+                        p1d: "Merancang dan membuat custom plugin maupun mod dengan fitur serta mekanik gameplay khusus sesuai kebutuhan dan konsep server klien.",
+                        p2t: "Setup Server",
+                        p2d: "Membangun dan menata struktur server dari awal mulai dari pengaturan dasar, sistem ekonomi, permission, hingga integrasi berbagai fitur permainan.",
+                        p3t: "Configuring & Optimizing",
+                        p3d: "Melakukan konfigurasi mendalam dan optimasi pada core server untuk mengurangi lag, menjaga stabilitas performa, dan memaksimalkan efisiensi resource.",
+                        pl: "Diskusikan proyek →",
+                        t1: "“Custom plugin buatan Chizlin berjalan sangat ringan dan persis seperti konsep gameplay yang kami inginkan. Proses pengerjaan cepat dan komunikatif.”",
+                        tc1: "— Raka, Server Owner",
+                        t2: "“Setelah dikonfigurasi dan di-optimize oleh Chizlin, performa server kami jadi jauh lebih stabil dan tidak lagi mengalami lag saat jam ramai.”",
+                        tc2: "— Kevin, Server Admin",
+                        c1: "Tertarik membuat custom plugin, mod, setup server, atau optimasi performa? Hubungi saya lewat kanal berikut.",
+                        ft: "© 2026 CHIZLIN — MINECRAFT SERVER DEVELOPER",
+                        w: ["DEVELOPER", "MODDER", "OPTIMIZER"],
+                    },
+                    en: {
+                        n1: "Home",
+                        n2: "About",
+                        n3: "Projects",
+                        n4: "Tech Stack",
+                        n5: "Testimonials",
+                        n6: "Contact",
+                        pill: "Available for commissions & server projects",
+                        sub: "MINECRAFT SERVER DEVELOPER",
+                        lead: "Building custom plugins, mods, gameplay systems, and core server configuration & optimization for a smooth and stable Minecraft experience.",
+                        b1: "View Projects",
+                        a1: "Hi, I'm Chizlin — a Minecraft Server Developer passionate about coding, specializing in custom plugins, mods, and server development. I've been active in this field since 2023 and have completed 10+ projects for over 15 clients.",
+                        a2: "I focus on clean code, engaging gameplay features, and thorough core performance configuration and optimization to keep servers running smoothly for players.",
+                        st1: "Years Experience",
+                        st2: "Projects Completed",
+                        st3: "Happy Clients",
+                        p1t: "Gameplay Systems",
+                        p1d: "Designing and coding custom plugins and mods with tailored gameplay features and mechanics built around each server's unique concept.",
+                        p2t: "Server Setup",
+                        p2d: "Building and structuring servers from the ground up, covering foundational settings, economy, permissions, and seamless feature integration.",
+                        p3t: "Configuring & Optimizing",
+                        p3d: "In-depth configuration and optimization of server cores to reduce lag, maintain stability, and maximize resource efficiency.",
+                        pl: "Discuss project →",
+                        t1: "“Chizlin's custom plugins run super lightweight and match our exact gameplay vision. Fast turnaround and great communication.”",
+                        tc1: "— Raka, Server Owner",
+                        t2: "“After Chizlin configured and optimized our server, performance became much more stable with zero lag during peak hours.”",
+                        tc2: "— Kevin, Server Admin",
+                        c1: "Interested in custom plugins, mods, server setup, or performance optimization? Reach out through any channel below.",
+                        ft: "© 2026 CHIZLIN — MINECRAFT SERVER DEVELOPER",
+                        w: ["DEVELOPER", "MODDER", "OPTIMIZER"],
+                    },
+                };
+                var lang = "id",
+                    words = T.id.w;
+                function setLang(l) {
+                    lang = l;
+                    words = T[l].w;
+                    root.lang = l;
+                    document.querySelectorAll("[data-i]").forEach(function (e) {
+                        e.textContent = T[l][e.dataset.i];
+                    });
+                    document.getElementById("lang").textContent = l === "id" ? "EN" : "ID";
+                }
+                try {
+                    var sl = localStorage.getItem("lang");
+                    if (sl && T[sl]) lang = sl;
+                } catch (e) {}
+                document.getElementById("lang").onclick = function () {
+                    var n = lang === "id" ? "en" : "id";
+                    setLang(n);
+                    try {
+                        localStorage.setItem("lang", n);
+                    } catch (e) {}
+                };
+                // tema
+                var tb = document.getElementById("theme");
+                function cur() {
+                    return (
+                        root.getAttribute("data-theme") ||
+                        (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light")
+                    );
+                }
+                function icon() {
+                    tb.textContent = cur() === "dark" ? "☀" : "☾";
+                }
+                try {
+                    var sv = localStorage.getItem("theme");
+                    if (sv) root.setAttribute("data-theme", sv);
+                } catch (e) {}
+                icon();
+                tb.onclick = function () {
+                    var n = cur() === "dark" ? "light" : "dark";
+                    root.setAttribute("data-theme", n);
+                    try {
+                        localStorage.setItem("theme", n);
+                    } catch (e) {}
+                    icon();
+                };
+                setLang(lang);
+                // typing
+                var wi = 0,
+                    ci = 0,
+                    del = false,
+                    el = document.getElementById("type");
+                function step() {
+                    var w = words[wi % words.length];
+                    ci += del ? -1 : 1;
+                    if (ci > w.length) ci = w.length;
+                    el.textContent = w.slice(0, ci);
+                    var t = del ? 55 : 110;
+                    if (!del && ci >= w.length) {
+                        del = true;
+                        t = 1700;
+                    } else if (del && ci <= 0) {
+                        del = false;
+                        wi++;
+                        t = 350;
+                    }
+                    setTimeout(step, t);
+                }
+                // animasi ketik selalu jalan (efek ringan, tanpa gerakan layar)
+                el.textContent = "";
+                setTimeout(step, 600);
+                // marquee duplikat
+                document.querySelectorAll(".row").forEach(function (r) {
+                    r.innerHTML += r.innerHTML;
+                });
+                // reveal + counter
+                var els = document.querySelectorAll("section.s h2, section.s > p, .card, section.s .btns, .mq");
+                els.forEach(function (e, i) {
+                    e.classList.add("reveal");
+                    e.style.setProperty("--d", (i % 4) * 0.09 + "s");
+                });
+                function count(n) {
+                    var to = +n.dataset.to,
+                        t0 = null;
+                    function f(t) {
+                        if (!t0) t0 = t;
+                        var p = Math.min((t - t0) / 1400, 1);
+                        n.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + (p >= 1 ? n.dataset.s : "");
+                        if (p < 1) requestAnimationFrame(f);
+                    }
+                    calm ? (n.textContent = to + n.dataset.s) : requestAnimationFrame(f);
+                }
+                var io = new IntersectionObserver(
+                    function (en) {
+                        en.forEach(function (x) {
+                            var t = x.target;
+                            if (x.isIntersecting) {
+                                if (!t.classList.contains("in")) {
+                                    var n = t.querySelector(".num");
+                                    if (n) count(n);
+                                }
+                                t.classList.add("in");
+                            } else if (x.boundingClientRect.top > 0) t.classList.remove("in");
+                        });
+                    },
+                    { threshold: 0.15 }
+                );
+                els.forEach(function (e) {
+                    io.observe(e);
+                });
+                // progres, header, tombol atas
+                var bar = document.getElementById("bar"),
+                    tp = document.getElementById("top"),
+                    hd = document.querySelector("header"),
+                    tick = false;
+                function os() {
+                    var y = scrollY,
+                        m = root.scrollHeight - innerHeight;
+                    bar.style.transform = "scaleX(" + (m > 0 ? Math.min(y / m, 1) : 0) + ")";
+                    hd.classList.toggle("scrolled", y > 10);
+                    tp.classList.toggle("show", y > 400);
+                    tick = false;
+                }
+                addEventListener(
+                    "scroll",
+                    function () {
+                        if (!tick) {
+                            tick = true;
+                            requestAnimationFrame(os);
+                        }
+                    },
+                    { passive: true }
+                );
+                os();
+                tp.onclick = function () {
+                    scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+                };
+                // menu aktif
+                var links = document.querySelectorAll(".links a");
+                var so = new IntersectionObserver(
+                    function (en) {
+                        en.forEach(function (x) {
+                            if (x.isIntersecting)
+                                links.forEach(function (a) {
+                                    a.classList.toggle("active", a.getAttribute("href") === "#" + x.target.id);
+                                });
+                        });
+                    },
+                    { rootMargin: "-40% 0px -55% 0px" }
+                );
+                document.querySelectorAll("section[id]").forEach(function (s) {
+                    so.observe(s);
+                });
+                // kursor glow + tilt kartu
+                var cg = document.getElementById("cg");
+                addEventListener(
+                    "pointermove",
+                    function (e) {
+                        cg.style.opacity = 1;
+                        cg.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)";
+                    },
+                    { passive: true }
+                );
+                document.querySelectorAll(".card").forEach(function (c) {
+                    c.addEventListener("pointermove", function (e) {
+                        if (calm || e.pointerType === "touch") return;
+                        var r = c.getBoundingClientRect(),
+                            x = (e.clientX - r.left) / r.width,
+                            y = (e.clientY - r.top) / r.height;
+                        c.style.setProperty("--mx", x * 100 + "%");
+                        c.style.setProperty("--my", y * 100 + "%");
+                        c.style.setProperty("--ry", (x - 0.5) * 10 + "deg");
+                        c.style.setProperty("--rx", (0.5 - y) * 10 + "deg");
+                    });
+                    c.addEventListener("pointerleave", function () {
+                        c.style.setProperty("--rx", "0deg");
+                        c.style.setProperty("--ry", "0deg");
+                    });
+                });
+                // partikel jaringan
+                var cv = document.getElementById("fx"),
+                    cx = cv.getContext("2d"),
+                    P = [],
+                    mx = -999,
+                    my = -999,
+                    W,
+                    H,
+                    dpr = Math.min(devicePixelRatio || 1, 2);
+                function size() {
+                    W = innerWidth;
+                    H = innerHeight;
+                    cv.width = W * dpr;
+                    cv.height = H * dpr;
+                    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    var n = Math.min(80, Math.floor(W / 16));
+                    P = [];
+                    for (var i = 0; i < n; i++)
+                        P.push({
+                            x: Math.random() * W,
+                            y: Math.random() * H,
+                            vx: (Math.random() - 0.5) * 0.7,
+                            vy: (Math.random() - 0.5) * 0.7,
+                        });
+                }
+                size();
+                addEventListener("resize", size);
+                addEventListener(
+                    "pointermove",
+                    function (e) {
+                        mx = e.clientX;
+                        my = e.clientY;
+                    },
+                    { passive: true }
+                );
+                function draw() {
+                    cx.clearRect(0, 0, W, H);
+                    var col = getComputedStyle(root).getPropertyValue("--a").trim() || "#22d3ee";
+                    cx.fillStyle = col;
+                    cx.strokeStyle = col;
+                    for (var i = 0; i < P.length; i++) {
+                        var p = P[i];
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.x < 0 || p.x > W) p.vx *= -1;
+                        if (p.y < 0 || p.y > H) p.vy *= -1;
+                        cx.globalAlpha = 0.7;
+                        cx.beginPath();
+                        cx.arc(p.x, p.y, 1.6, 0, 6.3);
+                        cx.fill();
+                        for (var j = i + 1; j < P.length; j++) {
+                            var q = P[j],
+                                d = Math.hypot(p.x - q.x, p.y - q.y);
+                            if (d < 120) {
+                                cx.globalAlpha = (1 - d / 120) * 0.35;
+                                cx.beginPath();
+                                cx.moveTo(p.x, p.y);
+                                cx.lineTo(q.x, q.y);
+                                cx.stroke();
+                            }
+                        }
+                        var dm = Math.hypot(p.x - mx, p.y - my);
+                        if (dm < 160) {
+                            cx.globalAlpha = (1 - dm / 160) * 0.6;
+                            cx.beginPath();
+                            cx.moveTo(p.x, p.y);
+                            cx.lineTo(mx, my);
+                            cx.stroke();
+                        }
+                    }
+                    requestAnimationFrame(draw);
+                }
+                draw();
+            })();
+        </script>
+    </body>
+</html>
